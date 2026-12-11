@@ -21,3 +21,15 @@ def root():
             "arangodb": "Document + Graph — конфигурации экспериментов и связи форков",
         },
     }
+
+@app.get("/read_info", tags=["Files"])
+async def read_info():
+    with open('app/data/info.txt', 'r', encoding='utf-8') as f:
+        content = f.read()
+    return {"status": "ok", "info": content}
+
+@app.post("/add_info", tags=["Files"])
+async def add_info(record):
+    with open('app/data/info.txt', 'a', encoding='utf-8') as f:
+        f.write(record)
+    return {"status": "ok", "service": f"Done, {record}!"}

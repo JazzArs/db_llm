@@ -7,3 +7,37 @@ services:
     volumes:
       - ./app:/code/app
     restart: unless-stopped
+  clickhouse:
+    image: clickhouse/clickhouse-server:23.8
+    container_name: llm_lab_clickhouse
+    ports:
+      - "8123:8123"   # HTTP (для clickhouse-connect)
+      - "9000:9000"   # Native (для clickhouse-client CLI)
+    volumes:
+      # Именованный volume для персистентности данных
+      - clickhouse_data:/var/lib/clickhouse
+    environment:
+      - CLICKHOUSE_DB=llm_lab
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8123/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  clickhouse-init:
+    image: clickhouse/clickhouse-server:23.8
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    volumes:
+      - ./init:/init:ro
+    # Выполняем SQL-скрипт через clickhouse-client и завершаемся
+    entrypoint: >
+      clickhouse-client
+      --host clickhouse
+      --database llm_lab
+      --queries-file /init/clickhouse-init.sql
+    restart: "no"
+volumes:
+  clickhouse_data:

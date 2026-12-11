@@ -20,7 +20,7 @@ def get_arango_system_db():
         password=os.getenv("ARANGO_PASSWORD", "rootpassword"),
     )
 
-'''def get_arango_db():
+def get_arango_db():
     """Подключение к рабочей БД ArangoDB.
     
     Возвращает объект Database, через который получаем коллекции:
@@ -34,7 +34,7 @@ def get_arango_system_db():
         name=os.getenv("ARANGO_DB", "llm_lab"),
         username=os.getenv("ARANGO_USER", "root"),
         password=os.getenv("ARANGO_PASSWORD", "rootpassword"),
-    )'''
+    )
 
 def init_arangodb() -> bool:
     sys_db = get_arango_system_db()
@@ -46,7 +46,7 @@ def init_arangodb() -> bool:
             sys_db.create_database(db_name)
         except DatabaseCreateError as e:
             return False
-    '''
+    
     # Подключаемся к рабочей БД
     db = get_arango_db()
 
@@ -62,7 +62,7 @@ def init_arangodb() -> bool:
         try:
             db.create_collection('forked_from', edge=True)
         except CollectionCreateError as e:
-            return False'''
+            return False
     return True
 
 

@@ -31,5 +31,11 @@ async def read_info():
 @app.post("/add_info", tags=["Files"])
 async def add_info(record):
     with open('app/data/info.txt', 'a', encoding='utf-8') as f:
-        f.write(record)
+        f.write(record + "\n")
+    return {"status": "ok", "service": f"Done, {record}!"}
+
+@app.post("/add_info/{index}", tags=["Files"])
+async def add_info(index, record):
+    with open('app/data/info.txt', 'a', encoding='utf-8') as f:
+        f.write(f"{index}. {record}\n")
     return {"status": "ok", "service": f"Done, {record}!"}

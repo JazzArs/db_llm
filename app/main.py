@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 #from app.routers import training, experiments
 from app.database import get_clickhouse_client
+from app.models import LossRecord
+
 
 app = FastAPI(
     title="LLM Research Lab API",
@@ -42,12 +44,12 @@ async def add_info(index, record):
     return {"status": "ok", "service": f"Done, {record}!"}
 
 @app.post("/loss", tags=["clickhouse"])
-async def log_loss(experiment_id, step, loss, tags=["clickhouse"]):
+async def log_loss(record: LossRecord, tags=["clickhouse"]):
     """Запись одного шага обучения."""
     client = get_clickhouse_client()
     client.insert(
         "training_loss",
-        [[experiment_id, step, loss]],
+        [[record.experiment_id, record.step, record.loss]],
         column_names=["experiment_id", "step", "loss"],
     )
     return {"status": "logged"}
@@ -63,3 +65,12 @@ async def get_loss_curve(experiment_id):
         parameters={"id": experiment_id},
     )
     return [{"step": row[0], "loss": row[1]} for row in result.result_rows]
+
+@app.get("/experiments", tags=["clickhouse"])
+async def get_experiment_ids():
+    """Различные идентификаторы экспериментов."""
+    client = get_clickhouse_client()
+    result = client.query(
+        "SELECT DISTINCT experiment_id FROM training_loss",
+    )
+    return [{"experiment_id": row[0]} for row in result.result_rows]

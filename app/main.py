@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routers import training, updating_file
+from app.routers import training, updating_file, experiments
 
 app = FastAPI(
     title="LLM Research Lab API",
@@ -8,7 +8,7 @@ app = FastAPI(
 )
 app.include_router(training.router)
 app.include_router(updating_file.router)
-
+app.include_router(experiments.router)
 
 @app.get("/health", tags=["System"])
 async def health_check():

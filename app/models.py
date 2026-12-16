@@ -1,4 +1,6 @@
 from pydantic import BaseModel, Field
+from datetime import datetime
+from typing import Optional, Dict, Any
 
 
 class LossRecord(BaseModel):
@@ -6,3 +8,17 @@ class LossRecord(BaseModel):
     experiment_id: str = Field(..., description="ID эксперимента")
     step: int = Field(..., ge=0, description="Номер шага")
     loss: float = Field(..., ge=0, description="Значение loss")
+
+class Experiment(BaseModel):
+    """Конфигурация эксперимента (для ArangoDB).
+    
+    Гибкая схема: hyperparameters — вложенный JSON, структура зависит от типа эксперимента.
+    """
+    name: str = Field(..., examples=["Llama-2 Zero-shot v1"])
+    researcher: str = Field(..., examples=["ivanov@uni.ru"])
+    model: str = Field(..., examples=["meta-llama/Llama-2-7b"])
+    hyperparameters: Optional[Dict[str, Any]] = Field(
+        None,
+        description="Гиперпараметры эксперимента (структура зависит от типа)",
+        examples=[{"learning_rate": 0.0001, "epochs": 3, "batch_size": 16}],
+    )

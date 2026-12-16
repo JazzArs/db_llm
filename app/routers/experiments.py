@@ -1,6 +1,5 @@
 """
 Роутер экспериментов.
-4 эндпоинта: create, get, fork, history.
 """
 
 from fastapi import APIRouter, HTTPException
@@ -17,6 +16,18 @@ def create_experiment(exp: Experiment):
     doc = exp.model_dump(exclude_none=True)
     result = db.collection('experiments').insert(doc)
     return {"_key": result["_key"], "message": "Эксперимент создан"}
+
+
+@router.get("/", summary="Получить список экспериментов")
+def get_experiments():
+    db = get_arango_db()
+    cursor = db.collection('experiments').all()
+    res = []
+    for doc in cursor:
+        doc.pop('_id', None)
+        doc.pop('_rev', None)
+        res.append(doc)
+    return res
 
 
 @router.get("/{exp_id}", summary="Получить эксперимент по ID")
@@ -58,12 +69,12 @@ def get_history(exp_id: str):
         raise HTTPException(status_code=404, detail="Эксперимент не найден")
 
     query = """
-    FOR v, e, p IN 1..10 INBOUND 'experiments/@exp_id' forked_from
-    RETURN {
-        "experiment": v,
-        "fork_type": e.fork_type,
-        "created_at": e.created_at
-    }
+    FOR v, e IN 1..10 INBOUND CONCAT('experiments/', @exp_id) forked_from
+        RETURN {
+            "experiment": v,
+            "fork_type": e.fork_type,
+            "created_at": e.created_at
+        }
     """
     cursor = db.aql.execute(query, bind_vars={'exp_id': exp_id})
     return list(cursor)

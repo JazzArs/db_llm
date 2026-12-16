@@ -119,3 +119,4 @@ INFO:     Application startup complete.
 По адресу http://0.0.0.0:8000/docs - Swagger с конечными ручками (endpoint).
 
 
+![alt text](docs/image.png)

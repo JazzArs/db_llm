@@ -2,9 +2,9 @@ from fastapi import APIRouter
 from app.models import LossRecord
 from app.database import get_clickhouse_client
 
-router = APIRouter(prefix="/training", tags=["Training"])
+router = APIRouter(prefix="/training", tags=["Журнал функций потерь (ClickHouse)"])
 
-@router.post("/loss")
+@router.post("/loss", summary="Сохранить значение функции потерь")
 async def log_loss(record: LossRecord):
     """Запись одного шага обучения."""
     client = get_clickhouse_client()
@@ -16,7 +16,7 @@ async def log_loss(record: LossRecord):
     return {"status": "logged"}
 
 
-@router.get("/experiments/{experiment_id}/loss")
+@router.get("/experiments/{experiment_id}/loss", summary="Получить результаты эксперимента")
 async def get_loss_curve(experiment_id):
     """Loss-кривая для эксперимента."""
     client = get_clickhouse_client()
@@ -27,7 +27,7 @@ async def get_loss_curve(experiment_id):
     )
     return [{"step": row[0], "loss": row[1]} for row in result.result_rows]
 
-@router.get("/experiments")
+@router.get("/experiments", summary="Получить идентификаторы экспериментов")
 async def get_experiment_ids():
     """Различные идентификаторы экспериментов."""
     client = get_clickhouse_client()

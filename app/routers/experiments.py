@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException
 from app.models import Experiment
 from app.database import get_arango_db
 
-router = APIRouter(prefix="/experiments", tags=["Experiments (ArangoDB)"])
+router = APIRouter(prefix="/experiments", tags=["Характеристики экспериментов (ArangoDB)"])
 
 
 @router.post("", summary="Создать эксперимент")
@@ -30,7 +30,7 @@ def get_experiments():
     return res
 
 
-@router.get("/{exp_id}", summary="Получить эксперимент по ID")
+@router.get("/{exp_id}", summary="Получить эксперимент по идентификатору")
 def get_experiment(exp_id: str):
     db = get_arango_db()
     doc = db.collection('experiments').get(exp_id)

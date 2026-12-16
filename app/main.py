@@ -6,16 +6,16 @@ app = FastAPI(
     description="Бэкенд для платформы исследований языковых моделей",
     version="0.4.0",
 )
-app.include_router(training.router)
 app.include_router(updating_file.router)
+app.include_router(training.router)
 app.include_router(experiments.router)
 
-@app.get("/health", tags=["System"])
+@app.get("/health", tags=["System"], summary="Проверить работоспособность системы")
 async def health_check():
     return {"status": "ok", "service": "llm-lab-api"}
 
 
-@app.get("/", tags=["Root"])
+@app.get("/", tags=["Root"], summary="Получить описание системы")
 def root():
     return {
         "service": "LLM Research Lab",

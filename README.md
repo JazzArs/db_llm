@@ -1,43 +1,18 @@
-# Бэкенд для логирования экспериментов
+# Бэкенд для логирования экспериментов по дообучению LLM
 
+![Интерфейс в Swagger](docs/image.png)
+
+## Запуск
 
 Запуск:
 ```
 docker compose up
 ```
-После появления в консоли сообщений о завершении инициализации можно нажать кнопку d для отключения от потока сообщений конвейеров.
-```
-llm_lab_init_clickhouse exited with code 0
-llm_lab_init_arangodb exited with code 0
-```
+
+По адресу http://0.0.0.0:8000/docs - Swagger с конечными ручками (endpoint).
 
 
-
-Запуск при изменении docker-образа:
-```
-docker compose up --build
-```
-
-Завершение:
-```
-docker compose down
-```
-
-Просмотр запущенных docker-контейнеров:
-```
-docker ps -a
-```
-
-Для сервисов llm_lab_init_arangodb и llm_lab_init_clickhouse статус должен быть Exited, для остальных - Up.
-```
-$ docker logs llm_lab_init_arangodb
-Connecting to db
-Creating experiments collection
-Creating forked_from collection
-```
-
-
-После первого запуска:
+После первого запуска в потоке сообщений должно появиться создание сети, томов и контейнеров:
 ```
  ✔ Network lab_demo_default          Created
  ✔ Volume lab_demo_arangodb_data     Created
@@ -49,19 +24,50 @@ Creating forked_from collection
  ✔ Container llm_lab_init_clickhouse Created
 ```
 
+После появления в консоли сообщений о завершении инициализации можно нажать кнопку d для отключения от потока сообщений конвейеров.
+```
+llm_lab_init_clickhouse exited with code 0
+llm_lab_init_arangodb exited with code 0
+```
 
-Просмотр содержимого и точки входа в контейнер с сервером:
+Просмотр запущенных docker-контейнеров:
+```
+docker ps -a
+```
+
+Для сервисов llm_lab_init_arangodb и llm_lab_init_clickhouse статус должен быть Exited, для остальных - Up.
+
+
+## Дальнейшая работа
+Запуск при изменении docker-образа:
+```
+docker compose up --build
+```
+
+Завершение:
+```
+docker compose down
+```
+
+Для запуска скриптов инициализации с нуля удалите тома:
+```
+docker volume rm lab_demo_arangodb_data lab_demo_clickhouse_data
+```
+
+## Информация о контейнерах
+
+Просмотр содержимого и точки входа в контейнер с сервером (API):
 ```
 docker exec -it llm_lab_api /bin/sh
 ```
-Внутри контейнера будет:
+Внутри контейнера:
 ```
 # ls
 app  requirements.txt
 # pwd
 /code
 ```
-По умолчанию все команды будут запускаться из директории /code.
+То есть по умолчанию все команды будут запускаться из директории /code.
 
 
 Просмотр томов (volumes):
@@ -74,10 +80,6 @@ local     lab_demo_arangodb_data
 local     lab_demo_clickhouse_data
 ```
 
-Для запуска скриптов инициализации с нуля удалите тома:
-```
-docker volume rm lab_demo_arangodb_data lab_demo_clickhouse_data
-```
 
 Логи инициализации ClickHouse:
 ```
@@ -115,8 +117,3 @@ INFO:     Started server process [8]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 ```
-
-По адресу http://0.0.0.0:8000/docs - Swagger с конечными ручками (endpoint).
-
-
-![alt text](docs/image.png)

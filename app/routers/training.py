@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from app.models import LossRecord, RecallRecord
-from app.database import get_clickhouse_client
+from app.database import get_clickhouse_client, get_arango_db
 
 router = APIRouter(prefix="/training", tags=["Журнал функций потерь (ClickHouse)"])
 
@@ -53,6 +53,18 @@ async def get_min_loss(experiment_id: str):
 
 @router.post("/recall", summary="Сохранить значение Recall")
 async def log_recall(record: RecallRecord):
+    db = get_arango_db()
+
+    result = db.aql.execute(
+        "FOR exp IN experiments "
+        "FILTER exp.researcher == @researcher "
+        "RETURN exp",
+        bind_vars={"researcher": record.researcher}
+    )
+
+    if not list(result):
+        return {"status": "researcher not found"}
+
     client = get_clickhouse_client()
 
     client.insert(
@@ -62,7 +74,6 @@ async def log_recall(record: RecallRecord):
     )
 
     return {"status": "logged"}
-
 
 @router.get("/experiments/{experiment_id}/recall", summary="Получить значение Recall")
 async def get_recalls(experiment_id: str):

@@ -28,3 +28,10 @@ class RecallRecord(BaseModel):
     experiment_id: str = Field(...)
     step: int = Field(..., ge=0)
     recall: float = Field(..., ge=0, le=1)
+    researcher: str
+
+
+class LLMModel(BaseModel):
+    name: str
+    developer: str
+    parameters: int

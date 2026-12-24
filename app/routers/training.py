@@ -35,3 +35,16 @@ async def get_experiment_ids():
         "SELECT DISTINCT experiment_id FROM training_loss",
     )
     return [{"experiment_id": row[0]} for row in result.result_rows]
+
+
+@router.get("/experiments/{experiment_id}/min-loss", summary="Получить минимальное значение loss")
+async def get_min_loss(experiment_id: str):
+    client = get_clickhouse_client()
+
+    result = client.query(
+        "SELECT min(loss) FROM training_loss "
+        "WHERE experiment_id = %(id)s",
+        parameters={"id": experiment_id},
+    )
+
+    return {"min_loss": result.result_rows[0][0]}

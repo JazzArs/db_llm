@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.models import LossRecord
+from app.models import LossRecord, RecallRecord
 from app.database import get_clickhouse_client
 
 router = APIRouter(prefix="/training", tags=["Журнал функций потерь (ClickHouse)"])
@@ -48,3 +48,30 @@ async def get_min_loss(experiment_id: str):
     )
 
     return {"min_loss": result.result_rows[0][0]}
+
+
+
+@router.post("/recall", summary="Сохранить значение Recall")
+async def log_recall(record: RecallRecord):
+    client = get_clickhouse_client()
+
+    client.insert(
+        "training_recall",
+        [[record.experiment_id, record.step, record.recall]],
+        column_names=["experiment_id", "step", "recall"],
+    )
+
+    return {"status": "logged"}
+
+
+@router.get("/experiments/{experiment_id}/recall", summary="Получить значение Recall")
+async def get_recalls(experiment_id: str):
+    client = get_clickhouse_client()
+
+    result = client.query(
+        "select step, recall from training_recall "
+        "where experiment_id = %(id)s order by step",
+        parameters = {"id": experiment_id}
+    )
+
+    return [{"step": row[0], "recall": row[1]} for row in result.result_rows]

@@ -22,3 +22,9 @@ class Experiment(BaseModel):
         description="Гиперпараметры эксперимента (структура зависит от типа)",
         examples=[{"learning_rate": 0.0001, "epochs": 3, "batch_size": 16}],
     )
+
+
+class RecallRecord(BaseModel):
+    experiment_id: str = Field(...)
+    step: int = Field(..., ge=0)
+    recall: float = Field(..., ge=0, le=1)
